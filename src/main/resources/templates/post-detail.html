@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main})}">
+<body>
+<main>
+    <p><a th:href="@{/feed}">&larr; Back to feed</a></p>
+
+    <article class="card post-card">
+        <div class="post-header">
+            <a class="author" th:href="@{/users/{u}(u=${post.post.author.username})}">
+                <span th:text="${post.post.author.displayName != null and !#strings.isEmpty(post.post.author.displayName)} ? ${post.post.author.displayName} : ${post.post.author.username}">Author</span>
+                <span class="handle" th:text="'@' + ${post.post.author.username}">@user</span>
+            </a>
+            <span class="timestamp" th:text="${#temporals.format(post.post.createdAt, 'MMM d, yyyy HH:mm')}">time</span>
+        </div>
+
+        <p class="post-content" th:text="${post.post.content}">Post content</p>
+
+        <div class="post-actions">
+            <form th:action="@{/posts/{id}/like(id=${post.post.id})}" method="post" class="inline-form">
+                <button type="submit" class="button small"
+                        th:classappend="${post.likedByMe} ? ' liked' : ''">
+                    <span th:text="${post.likedByMe} ? 'Unlike' : 'Like'">Like</span>
+                    <span th:text="'(' + ${post.likeCount} + ')'">(0)</span>
+                </button>
+            </form>
+            <span class="muted">Comments (<span th:text="${post.commentCount}">0</span>)</span>
+        </div>
+    </article>
+
+    <section class="card">
+        <h2>Comments</h2>
+
+        <p class="muted" th:if="${#lists.isEmpty(comments)}">No comments yet.</p>
+
+        <ul class="comment-list" th:if="${!#lists.isEmpty(comments)}">
+            <li class="comment" th:each="comment : ${comments}">
+                <div class="comment-meta">
+                    <a th:href="@{/users/{u}(u=${comment.author != null ? comment.author.username : 'unknown'})}"
+                       th:text="${comment.author != null ? (comment.author.displayName != null and !#strings.isEmpty(comment.author.displayName) ? comment.author.displayName : comment.author.username) : 'Unknown'}">Author</a>
+                    <span class="timestamp" th:text="${#temporals.format(comment.createdAt, 'MMM d, yyyy HH:mm')}">time</span>
+                </div>
+                <p th:text="${comment.content}">Comment content</p>
+            </li>
+        </ul>
+
+        <form th:action="@{/posts/{id}/comments(id=${post.post.id})}" th:object="${commentForm}" method="post" class="stack">
+            <label for="commentContent">Add a comment</label>
+            <textarea id="commentContent" th:field="*{content}" rows="2" maxlength="300"
+                      placeholder="Write a comment..."></textarea>
+            <p class="field-error" th:if="${#fields.hasErrors('content')}" th:errors="*{content}"></p>
+            <div class="form-actions">
+                <button type="submit" class="button primary">Comment</button>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

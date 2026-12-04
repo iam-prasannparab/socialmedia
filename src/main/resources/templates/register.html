@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main})}">
+<body>
+<main>
+    <section class="card auth-card">
+        <h1>Create account</h1>
+        <p class="muted">Join MiniConnect in a few seconds.</p>
+
+        <form th:action="@{/register}" th:object="${registerForm}" method="post" class="stack">
+            <label for="username">Username</label>
+            <input type="text" id="username" th:field="*{username}" autocomplete="username">
+            <p class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
+
+            <label for="email">Email</label>
+            <input type="email" id="email" th:field="*{email}" autocomplete="email">
+            <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+
+            <label for="displayName">Display name</label>
+            <input type="text" id="displayName" th:field="*{displayName}" autocomplete="name">
+            <p class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></p>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" th:field="*{password}" autocomplete="new-password">
+            <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+
+            <label for="confirmPassword">Confirm password</label>
+            <input type="password" id="confirmPassword" th:field="*{confirmPassword}" autocomplete="new-password">
+            <p class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></p>
+
+            <button type="submit" class="button primary">Register</button>
+        </form>
+
+        <p class="muted">Already registered? <a th:href="@{/login}">Log in</a></p>
+    </section>
+</main>
+</body>
+</html>

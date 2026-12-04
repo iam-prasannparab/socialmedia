@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main})}">
+<body>
+<main>
+    <section class="card">
+        <h1>Feed</h1>
+        <form th:action="@{/posts}" th:object="${postForm}" method="post" class="stack">
+            <label for="content">What's on your mind?</label>
+            <textarea id="content" th:field="*{content}" rows="3" maxlength="500"
+                      placeholder="Share something with the community..."></textarea>
+            <p class="field-error" th:if="${#fields.hasErrors('content')}" th:errors="*{content}"></p>
+            <div class="form-actions">
+                <button type="submit" class="button primary">Post</button>
+            </div>
+        </form>
+    </section>
+
+    <div class="empty-state card" th:if="${#lists.isEmpty(posts)}">
+        <p>No posts yet. Be the first to share something!</p>
+    </div>
+
+    <article class="card post-card" th:each="post : ${posts}">
+        <div class="post-header">
+            <a class="author" th:href="@{/users/{u}(u=${post.post.author.username})}">
+                <span th:text="${post.post.author.displayName != null and !#strings.isEmpty(post.post.author.displayName)} ? ${post.post.author.displayName} : ${post.post.author.username}">Author</span>
+                <span class="handle" th:text="'@' + ${post.post.author.username}">@user</span>
+            </a>
+            <span class="timestamp" th:text="${#temporals.format(post.post.createdAt, 'MMM d, yyyy HH:mm')}">time</span>
+        </div>
+
+        <p class="post-content" th:text="${post.post.content}">Post content</p>
+
+        <div class="post-actions">
+            <form th:action="@{/posts/{id}/like(id=${post.post.id})}" method="post" class="inline-form">
+                <button type="submit" class="button small"
+                        th:classappend="${post.likedByMe} ? ' liked' : ''">
+                    <span th:text="${post.likedByMe} ? 'Unlike' : 'Like'">Like</span>
+                    <span th:text="'(' + ${post.likeCount} + ')'">(0)</span>
+                </button>
+            </form>
+            <a class="button small ghost" th:href="@{/posts/{id}(id=${post.post.id})}">
+                Comments (<span th:text="${post.commentCount}">0</span>)
+            </a>
+        </div>
+    </article>
+</main>
+</body>
+</html>

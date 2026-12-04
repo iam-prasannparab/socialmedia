@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main})}">
+<body>
+<main>
+    <section class="card auth-card">
+        <h1 th:text="${status != null} ? 'Error ' + ${status} : 'Something went wrong'">Error</h1>
+        <p class="muted" th:if="${message != null and !#strings.isEmpty(message)}" th:text="${message}">
+            Error message
+        </p>
+        <p class="muted" th:if="${path != null}" th:text="'Path: ' + ${path}">Path</p>
+        <p><a class="button primary" th:href="@{/feed}">Back to feed</a></p>
+    </section>
+</main>
+</body>
+</html>

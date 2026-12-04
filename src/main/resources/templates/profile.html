@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main})}">
+<body>
+<main>
+    <section class="card profile-card">
+        <h1 th:text="${profileUser.displayName != null and !#strings.isEmpty(profileUser.displayName)} ? ${profileUser.displayName} : ${profileUser.username}">User</h1>
+        <p class="handle" th:text="'@' + ${profileUser.username}">@user</p>
+        <p class="bio" th:if="${profileUser.bio != null and !#strings.isEmpty(profileUser.bio)}"
+           th:text="${profileUser.bio}">Bio</p>
+        <p class="muted" th:text="'Joined ' + ${#temporals.format(profileUser.createdAt, 'MMM d, yyyy')}">Joined</p>
+        <p class="muted">
+            <span th:text="${#lists.size(posts)}">0</span> posts
+        </p>
+    </section>
+
+    <h2>Posts</h2>
+
+    <div class="empty-state card" th:if="${#lists.isEmpty(posts)}">
+        <p>This user has not posted anything yet.</p>
+    </div>
+
+    <article class="card post-card" th:each="post : ${posts}">
+        <div class="post-header">
+            <span class="timestamp" th:text="${#temporals.format(post.post.createdAt, 'MMM d, yyyy HH:mm')}">time</span>
+        </div>
+        <p class="post-content" th:text="${post.post.content}">Post content</p>
+        <div class="post-actions">
+            <form th:action="@{/posts/{id}/like(id=${post.post.id})}" method="post" class="inline-form">
+                <button type="submit" class="button small"
+                        th:classappend="${post.likedByMe} ? ' liked' : ''">
+                    <span th:text="${post.likedByMe} ? 'Unlike' : 'Like'">Like</span>
+                    <span th:text="'(' + ${post.likeCount} + ')'">(0)</span>
+                </button>
+            </form>
+            <a class="button small ghost" th:href="@{/posts/{id}(id=${post.post.id})}">
+                Comments (<span th:text="${post.commentCount}">0</span>)
+            </a>
+        </div>
+    </article>
+</main>
+</body>
+</html>
